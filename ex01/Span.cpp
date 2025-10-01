@@ -10,6 +10,7 @@ Span::Span(unsigned int N)
 {
     array.reserve(N);
     size_reserved = N;
+    is_sorted = 0;
     std::cout << "Parameterized Constructor called\n";
 }
 
@@ -38,8 +39,10 @@ Span& Span::operator=(const Span& original)
 
 void Span::addNumber(int number)
 {
+    // must change is_sorted
     if(size_reserved == array.size())
-        throw "array is full";
+        throw "addNumber: capacity exceeded";
+    is_sorted = false;
     array.push_back(number);
 }
 
@@ -49,10 +52,12 @@ int Span::shortestSpan()
         throw "no span can be found";
     if(!is_sorted)
     {
+        //std::cout << "enter ok\n";
         copy = array;
         std::sort(copy.begin(), copy.end());
+        is_sorted = true;
     }
-    return copy.at(0);
+    return get_shortest_span(copy);
 
 }
 
@@ -63,8 +68,22 @@ int Span::longestSpan()
     if(!is_sorted)
     {
         copy = array;
+        //copy = array;
         std::sort(copy.begin(), copy.end());
+       is_sorted = true;
     }
     ///////////////////////////////
-    return *(--copy.end());
+    return *(--copy.end()) - *(copy.begin());
+}
+
+
+void Span::addRange(std::vector<int>::iterator start, std::vector<int>::iterator end)
+{
+    if((unsigned int )(end - start) > array.capacity() - array.size())
+    {
+        throw "addRange: capacity exceeded";
+    }
+        std::cout << "addRange Start\n";
+
+    array.insert(array.begin() + array.size(), start, end);
 }
